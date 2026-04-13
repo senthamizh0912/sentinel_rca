@@ -1,0 +1,47 @@
+CREATE TABLE IF NOT EXISTS apps (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL,
+  domain      TEXT NOT NULL,
+  interval_ms INTEGER NOT NULL DEFAULT 30000,
+  created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS services (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  app_id       INTEGER NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
+  service_name TEXT NOT NULL,
+  endpoint     TEXT NOT NULL,
+  depends_on   TEXT DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS logs (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  service_id  INTEGER NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+  status      INTEGER NOT NULL,
+  latency_ms  INTEGER NOT NULL,
+  is_anomaly  INTEGER DEFAULT 0,
+  timestamp   DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS alerts (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  app_id      INTEGER NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
+  service_id  INTEGER,
+  type        TEXT NOT NULL,
+  message     TEXT NOT NULL,
+  severity    TEXT NOT NULL,
+  resolved    INTEGER DEFAULT 0,
+  created_at  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS rca_results (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  app_id          INTEGER NOT NULL REFERENCES apps(id) ON DELETE CASCADE,
+  root_cause      TEXT NOT NULL,
+  affected        TEXT NOT NULL,
+  severity        TEXT NOT NULL,
+  confidence      REAL NOT NULL,
+  explanation     TEXT NOT NULL,
+  triggered_rules TEXT NOT NULL,
+  timestamp       DATETIME DEFAULT CURRENT_TIMESTAMP
+);
